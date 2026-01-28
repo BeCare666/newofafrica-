@@ -8,7 +8,8 @@
 
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
-
+    <link rel="apple-touch-icon" sizes="76x76" href="dist/images/logo.jpg">
+    <link rel="icon" type="image/png" href="dist/images/logo.jpg">
     <style>
         * {
             margin: 0;
@@ -376,7 +377,13 @@
             padding: 2rem;
             color: white;
             box-shadow: 0 40px 100px rgba(0, 0, 0, .9);
-            animation: pop .4s ease
+            animation: pop .4s ease;
+            width: min(420px, 90%);
+            max-height: 90vh;
+            /* Important : limite la hauteur */
+            overflow-y: auto;
+            /* Permet le scroll vertical */
+            box-sizing: border-box;
         }
 
         @keyframes pop {
@@ -634,11 +641,11 @@
         <div class="drawer" id="drawer">
             <div class="drawer-close" id="closeDrawer"><i class="fas fa-xmark"></i></div>
             <nav class="drawer-menu">
-                <a href="#"><i class="fas fa-home"></i>Accueil</a>
-                <a href="#"><i class="fas fa-circle-info"></i>À propos</a>
-                <a href="#"><i class="fas fa-martini-glass-citrus"></i>Services</a>
-                <a href="#"><i class="fas fa-file-contract"></i>Termes & Conditions</a>
-                <a href="#"><i class="fas fa-shield-alt"></i>Politique</a>
+                <a href="index.html"><i class="fas fa-home"></i>Accueil</a>
+                <a href="about.html"><i class="fas fa-circle-info"></i>À propos</a>
+                <a href="services.html"><i class="fas fa-martini-glass-citrus"></i>Services</a>
+                <a href="terms.html"><i class="fas fa-file-contract"></i>Termes & Conditions</a>
+                <a href="politique.html"><i class="fas fa-shield-alt"></i>Politique</a>
                 <a href="#" id="logoutBtn"><i class="fas fa-right-from-bracket"></i>Déconnexion</a>
             </nav>
             <div class="drawer-footer">
@@ -1044,14 +1051,13 @@
             }
         };
 
-        const CLOUDINARY_URL = "https://api.cloudinary.com/v1_1/TON_CLOUD_NAME/image/upload";
-        const CLOUDINARY_PRESET = "TON_UPLOAD_PRESET";
-        var virtualCardModal = document.getElementById("virtualCardModal");
-        virtualCardModal.addEventListener('click', function () {
-            document.getElementById("virtualCardModal").classList.add("active");
-            document.body.style.overflow = "hidden";
-        });
-
+        const CLOUDINARY_URL = "https://api.cloudinary.com/v1_1/dnvqwqljt/image/upload";
+        const CLOUDINARY_PRESET = "unsigned-services";
+        var getMoneyOpen = document.getElementById("virtualCardModal");
+        document.getElementById("getMoney").onclick = () => getMoneyOpen.style.display = "flex";
+        window.closeAll = () => {
+            document.getElementById("virtualCardModal").style.display = "none";
+        }
         document.getElementById("submitVirtualCard").onclick = async () => {
 
             const name = document.getElementById("vcName").value.trim();

@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin – Transferts</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Inter
+        }
+
+        body {
+            background: #0f0f0f;
+            color: #fff
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1rem
+        }
+
+        h1 {
+            color: #FFD700;
+            margin-bottom: 1rem
+        }
+
+        .transfer-card {
+            background: #141414;
+            border-radius: 16px;
+            padding: 1rem 1.2rem;
+            margin-bottom: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            box-shadow: 0 10px 30px rgba(255, 215, 0, .08)
+        }
+
+        .left {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+
+        .green {
+            background: #22c55e;
+            color: #000
+        }
+
+        .yellow {
+            background: #facc15;
+            color: #000
+        }
+
+        .failed {
+            background: #ef4444;
+            color: #fff
+        }
+
+        .pending {
+            background: #555
+        }
+
+        .info strong {
+            display: block
+        }
+
+        .info small {
+            color: #aaa
+        }
+
+        .amount {
+            font-weight: 600
+        }
+
+        .actions button {
+            background: #FFD700;
+            color: #000;
+            border: none;
+            padding: .5rem .8rem;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .actions button:hover {
+            transform: scale(1.05)
+        }
+
+        @media(max-width:800px) {
+            .transfer-card {
+                flex-direction: column;
+                align-items: flex-start
+            }
+
+            .actions {
+                width: 100%
+            }
+
+            .actions button {
+                width: 100%
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <h1>Transferts</h1>
+        <div id="transfersList"></div>
+    </div>
+
+    <!-- Firebase -->
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+
+    <script>
+        /* ================= FIREBASE ================= */
+        firebase.initializeApp({
+            apiKey: "AIzaSyDS4rYW08vg8EpK96ft2WdT2RRWhc2P4LY",
+            authDomain: "bankofafricaoi.firebaseapp.com",
+            databaseURL: "https://bankofafricaoi-default-rtdb.firebaseio.com"
+        });
+
+        const auth = firebase.auth();
+        const db = firebase.database();
+
+        /* ================= AUTH ================= */
+        auth.onAuthStateChanged(user => {
+            if (!user) { location.href = "login.html"; return; }
+
+            db.ref("users/" + user.uid).once("value").then(snap => {
+                if (!snap.val() || snap.val().role !== "admin") {
+                    alert("Accès refusé");
+                    auth.signOut();
+                    location.href = "login.html";
+                    return;
+                }
+                loadTransfers();
+            });
+        });
+
+        /* ================= LOAD TRANSFERS ================= */
+        function loadTransfers() {
+            const list = document.getElementById("transfersList");
+            db.ref("transfers").on("value", snap => {
+                list.innerHTML = "";
+                const data = snap.val();
+                if (!data) return;
+
+                Object.entries(data).forEach(([uid, transfers]) => {
+                    Object.entries(transfers).forEach(([id, tx]) => {
+                        renderTransfer(uid, id, tx, list);
+                    });
+                });
+            });
+        }
+
+        /* ================= RENDER ================= */
+        function renderTransfer(uid, id, tx, container) {
+
+            let iconClass = "fa-clock", colorClass = "pending", sign = "", label = "En attente";
+
+            if (tx.status === "success") {
+                iconClass = "fa-arrow-down";
+                colorClass = "green";
+                sign = "+";
+                label = "Reçu";
+            }
+
+            if (tx.status === "failed") {
+                iconClass = "fa-circle-xmark";
+                colorClass = "failed";
+                label = "Échec";
+            }
+
+            if (tx.status === "pending") {
+                iconClass = "fa-arrow-up-right";
+                colorClass = "yellow";
+                sign = "-";
+                label = "Envoyé";
+            }
+
+            const div = document.createElement("div");
+            div.className = "transfer-card";
+            div.innerHTML = `
+ <div class="left">
+   <div class="icon ${colorClass}">
+     <i class="fa-solid ${iconClass}"></i>
+   </div>
+   <div class="info">
+     <strong>${tx.type.toUpperCase()} – ${label}</strong>
+     <small>${new Date(tx.date).toLocaleString()}</small>
+   </div>
+ </div>
+
+ <div class="amount">${sign}$${tx.amount}</div>
+
+ <div class="actions">
+   ${tx.status === "pending" ? `<button onclick="manageTransfer('${uid}','${id}')">Action</button>` : ``}
+ </div>
+ `;
+            container.appendChild(div);
+        }
+
+        /* ================= ACTION ================= */
+        function manageTransfer(uid, id) {
+            Swal.fire({
+                title: "Gérer le transfert",
+                icon: "question",
+                showDenyButton: true,
+                showCancelButton: true,
+                confirmButtonText: "Valider",
+                denyButtonText: "Rejeter"
+            }).then(res => {
+                if (res.isConfirmed) {
+                    updateStatus(uid, id, "success");
+                }
+                if (res.isDenied) {
+                    updateStatus(uid, id, "failed");
+                }
+            });
+        }
+
+        /* ================= UPDATE ================= */
+        function updateStatus(uid, id, status) {
+            db.ref(`transfers/${uid}/${id}`).update({ status });
+            Swal.fire("Succès", "Statut mis à jour", "success");
+        }
+    </script>
+
+</body>
+
+</html>
