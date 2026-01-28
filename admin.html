@@ -427,6 +427,7 @@
             usersRef.on("value", snapshot => {
                 const data = snapshot.val();
                 console.log(data)
+                document.getElementById("preloader").style.display = "none";
                 const table = document.getElementById("usersTable");
                 table.innerHTML = "";
 
