@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Wallet UI Premium</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        :root {
+            --bg: #0a0a0a;
+            --panel: #111;
+            --primary: #FFD700;
+            --text: #fff;
+            --muted: #aaa;
+            --glass: rgba(255, 255, 255, 0.06);
+        }
+
+        body {
+            background: linear-gradient(180deg, #0a1b4f, #0f2b7a);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .app {
+            width: 100%;
+            max-width: 420px;
+            height: 100vh;
+            background: linear-gradient(180deg, #0b1f5c, #132f89);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
+        }
+
+        /* HEADER */
+        .header {
+            padding: 30px 25px 10px;
+            color: white;
+        }
+
+        .top-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .balance-label {
+            font-size: 14px;
+            opacity: 0.7;
+        }
+
+        .bell {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.15);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .bell::before {
+            content: "🔔";
+            font-size: 14px;
+        }
+
+        .graph {
+            height: 180px;
+            margin-top: 15px;
+        }
+
+        svg {
+            width: 100%;
+            height: 100%;
+        }
+
+        .line {
+            fill: none;
+            stroke: #ffcc33;
+            stroke-width: 3;
+        }
+
+        .dot {
+            fill: white;
+            stroke: #ffcc33;
+            stroke-width: 2;
+        }
+
+        .balance-container {
+            text-align: center;
+            margin-top: 10px;
+        }
+
+        .balance {
+            font-size: 34px;
+            font-weight: 700;
+            color: white;
+        }
+
+        .currency {
+            font-size: 14px;
+            opacity: 0.7;
+            margin-left: 5px;
+        }
+
+        /* ACTIONS */
+        .actions {
+            display: flex;
+            justify-content: space-around;
+            padding: 20px 25px;
+        }
+
+        .action {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: white;
+            font-size: 12px;
+        }
+
+        .action-btn {
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            border: 2px solid #ffcc33;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 8px;
+            color: #ffcc33;
+            font-size: 22px;
+            transition: transform 0.15s ease, background 0.15s ease;
+        }
+
+        .action-btn:active {
+            transform: scale(0.92);
+            background: rgba(255, 204, 51, 0.15);
+        }
+
+        /* TRANSACTIONS */
+        .transactions {
+            flex: 1;
+            background: white;
+            border-top-left-radius: 25px;
+            border-top-right-radius: 25px;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .trans-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .trans-header h3 {
+            font-size: 16px;
+            color: #333;
+        }
+
+        .view {
+            color: #ff3366;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .transaction {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .trans-left {
+            display: flex;
+            align-items: center;
+        }
+
+        .icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-right: 10px;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .icon.red {
+            background: #ffe6eb;
+            color: #ff3366;
+        }
+
+        .icon.green {
+            background: #e6fff3;
+            color: #00b870;
+        }
+
+        .trans-text h4 {
+            font-size: 14px;
+            color: #333;
+        }
+
+        .trans-text p {
+            font-size: 12px;
+            color: #888;
+        }
+
+        .amount {
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .amount.red {
+            color: #ff3366;
+        }
+
+        .amount.green {
+            color: #00b870;
+        }
+
+        /* ================= DRAWER ================= */
+        .drawer {
+            position: fixed;
+            top: 0;
+            right: 0;
+            width: min(380px, 90%);
+            height: 100dvh;
+            background: linear-gradient(180deg, #0f0f0f, #141414);
+            transform: translateX(100%);
+            transition: transform 0.6s cubic-bezier(.77, 0, .18, 1);
+            z-index: 1001;
+
+            display: flex;
+            flex-direction: column;
+            padding: 2rem 1.5rem;
+        }
+
+        .drawer.open {
+            transform: translateX(0);
+        }
+
+        /* Close */
+        .drawer-close {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            font-size: 1.6rem;
+            color: var(--muted);
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+
+        .drawer-close:hover {
+            color: var(--primary);
+        }
+
+        /* ================= MENU (SCROLLABLE) ================= */
+        .drawer-menu {
+            margin-top: 4rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.3rem;
+
+            overflow-y: auto;
+            padding-bottom: 2rem;
+
+            scrollbar-width: none;
+        }
+
+        .drawer-menu::-webkit-scrollbar {
+            display: none;
+        }
+
+        .drawer-menu a {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 0.9rem 1rem;
+            border-radius: 14px;
+            text-decoration: none;
+            color: var(--text);
+            font-weight: 600;
+            background: transparent;
+
+            opacity: 0;
+            transform: translateX(30px);
+            animation: slideIn 0.5s forwards;
+        }
+
+        .drawer.open .drawer-menu a:nth-child(1) {
+            animation-delay: .1s
+        }
+
+        .drawer.open .drawer-menu a:nth-child(2) {
+            animation-delay: .2s
+        }
+
+        .drawer.open .drawer-menu a:nth-child(3) {
+            animation-delay: .3s
+        }
+
+        .drawer.open .drawer-menu a:nth-child(4) {
+            animation-delay: .4s
+        }
+
+        .drawer.open .drawer-menu a:nth-child(5) {
+            animation-delay: .5s
+        }
+
+        .drawer-menu a i {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--glass);
+            color: var(--primary);
+            transition: all 0.3s ease;
+        }
+
+        .drawer-menu a:hover {
+            background: rgba(255, 215, 0, 0.08);
+        }
+
+        .drawer-menu a:hover i {
+            background: var(--primary);
+            color: #000;
+            transform: scale(1.1);
+        }
+
+        @keyframes slideIn {
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        /* ================= FOOTER (TOUJOURS VISIBLE) ================= */
+        .drawer-footer {
+            margin-top: auto;
+            padding-top: 1.5rem;
+            padding-bottom: 0.5rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            text-align: center;
+            flex-shrink: 0;
+        }
+
+        .drawer-footer p {
+            font-size: 0.8rem;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin-bottom: 1rem;
+        }
+
+        .drawer-socials {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+        }
+
+        .drawer-socials a {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: var(--glass);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text);
+            font-size: 1.2rem;
+            transition: all 0.35s ease;
+        }
+
+        .drawer-socials a:hover {
+            background: var(--primary);
+            color: #000;
+            transform: scale(1.15);
+        }
+
+        /* CTA FIXE */
+        .fixed-cta {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 100;
+        }
+
+        .fixed-cta button {
+            padding: 0.9rem 2rem;
+            border-radius: 50px;
+            border: none;
+            background: #ffcc33;
+            color: #000;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .fixed-cta button:hover {
+            transform: scale(1.05);
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="app">
+
+        <div class="header">
+            <div class="top-row">
+                <div class="balance-label">Solde disponible</div>
+                <div class="bell"></div>
+            </div>
+
+            <div class="graph">
+                <svg viewBox="0 0 300 150">
+                    <polyline class="line" points="
+            10,90
+            60,70
+            110,75
+            160,50
+            210,55
+            260,80
+            290,60" />
+                    <circle class="dot" cx="10" cy="90" r="4" />
+                    <circle class="dot" cx="60" cy="70" r="4" />
+                    <circle class="dot" cx="110" cy="75" r="4" />
+                    <circle class="dot" cx="160" cy="50" r="4" />
+                    <circle class="dot" cx="210" cy="55" r="4" />
+                    <circle class="dot" cx="260" cy="80" r="4" />
+                    <circle class="dot" cx="290" cy="60" r="4" />
+                </svg>
+            </div>
+
+            <div class="balance-container">
+                <div class="balance" id="mainBalance">0<span class="currency">USD</span></div>
+            </div>
+        </div>
+
+        <div class="actions">
+            <div class="action" id="sendMoney">
+                <div class="action-btn"><i class="fas fa-paper-plane"></i></div>
+                <span>Transfert</span>
+            </div>
+            <div class="action" id="loadWallet">
+                <div class="action-btn"><i class="fas fa-plus"></i></div>
+                <span>Charger</span>
+            </div>
+            <div class="action" id="getMoney">
+                <div class="action-btn"><i class="fas fa-wallet"></i></div>
+                <span>Recevoir</span>
+            </div>
+        </div>
+
+        <div class="transactions">
+            <div class="trans-header">
+                <h3>Dernières transactions</h3>
+                <div class="view">VOIR TOUT</div>
+            </div>
+            <div id="transactionsList"></div>
+        </div>
+
+        <div class="fixed-cta">
+            <button id="openDrawer">Menu</button>
+        </div>
+
+        <!-- DRAWER -->
+        <div class="overlay" id="overlay"></div>
+        <div class="drawer" id="drawer">
+            <div class="drawer-close" id="closeDrawer"><i class="fas fa-xmark"></i></div>
+            <nav class="drawer-menu">
+                <a href="#"><i class="fas fa-home"></i>Accueil</a>
+                <a href="#"><i class="fas fa-circle-info"></i>À propos</a>
+                <a href="#"><i class="fas fa-martini-glass-citrus"></i>Services</a>
+                <a href="#"><i class="fas fa-file-contract"></i>Termes & Conditions</a>
+                <a href="#"><i class="fas fa-shield-alt"></i>Politique</a>
+                <a href="#" id="logoutBtn"><i class="fas fa-right-from-bracket"></i>Déconnexion</a>
+            </nav>
+            <div class="drawer-footer">
+                <p>Suivez-nous</p>
+                <div class="drawer-socials">
+                    <a href="#"><i class="fab fa-facebook-f"></i></a>
+                    <a href="#"><i class="fab fa-instagram"></i></a>
+                    <a href="#"><i class="fab fa-tiktok"></i></a>
+                </div>
+            </div>
+        </div>
+
+        <script type="module">
+            import { initializeApp } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js";
+            import { getDatabase, ref, get, set, push, onValue } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-database.js";
+            import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-auth.js";
+
+            const firebaseConfig = {
+                apiKey: "AIzaSyDS4rYW08vg8EpK96ft2WdT2RRWhc2P4LY",
+                authDomain: "bankofafricaoi.firebaseapp.com",
+                databaseURL: "https://bankofafricaoi-default-rtdb.firebaseio.com",
+                projectId: "bankofafricaoi",
+                storageBucket: "bankofafricaoi.firebasestorage.app",
+                messagingSenderId: "402323011475",
+                appId: "1:402323011475:web:e584b8a944fc73929d5a66",
+                measurementId: "G-VHDLNXK36D"
+            };
+
+            const app = initializeApp(firebaseConfig);
+            const db = getDatabase(app);
+            const auth = getAuth(app);
+
+            // Drawer
+            const drawer = document.getElementById('drawer');
+            const overlay = document.getElementById('overlay');
+            const openBtn = document.getElementById('openDrawer');
+            const closeBtn = document.getElementById('closeDrawer');
+            const logoutBtn = document.getElementById('logoutBtn');
+            openBtn.onclick = () => { drawer.classList.add('open'); overlay.style.display = 'block'; };
+            closeBtn.onclick = () => { drawer.classList.remove('open'); overlay.style.display = 'none'; };
+            overlay.onclick = () => { drawer.classList.remove('open'); overlay.style.display = 'none'; };
+            logoutBtn.onclick = async () => { await signOut(auth); window.location.href = 'login.html'; };
+
+            // Auth + Data
+            onAuthStateChanged(auth, user => {
+                if (user) {
+                    // Utilisateur connecté
+                    const uid = user.uid;
+                    const userRef = ref(db, 'users/' + uid);
+
+                    // Surveille les changements des données
+                    onValue(userRef, snapshot => {
+                        const data = snapshot.val();
+                        if (data) {
+                            document.getElementById('mainBalance').textContent = data.balance || '0 USD';
+                            const txList = document.getElementById('transactionsList');
+                            txList.innerHTML = '';
+                            if (data.transactions) {
+                                Object.values(data.transactions).forEach(tx => {
+                                    const div = document.createElement('div');
+                                    div.classList.add('transaction');
+                                    div.innerHTML = `
+                        <div class="trans-left">
+                            <div class="icon ${tx.type === 'credit' ? 'green' : 'red'}">
+                                ${tx.type === 'credit' ? '↓' : '↑'}
+                            </div>
+                            <div class="trans-text">
+                                <h4>${tx.to || tx.name}</h4>
+                                <p>${tx.note || tx.type}, ${new Date(tx.date).toLocaleDateString()}</p>
+                            </div>
+                        </div>
+                        <div class="amount ${tx.type === 'credit' ? 'green' : 'red'}">
+                            ${tx.type === 'credit' ? '+' : '-'}$${tx.amount}
+                        </div>`;
+                                    txList.appendChild(div);
+                                });
+                            }
+                        }
+                    });
+                } else {
+                    // L'utilisateur n'est pas connecté → redirection
+                    console.log('Non connecté, redirection vers login...');
+                    setTimeout(() => { window.location.href = 'login.html'; }, 500); // délai min pour éviter faux négatif
+                }
+            });
+
+            // Transfert ultra-premium modal
+            document.getElementById('sendMoney').onclick = async () => {
+                const { value: choice } = await Swal.fire({
+                    title: 'Type de transfert',
+                    showCancelButton: true,
+                    confirmButtonText: 'Compte Bancaire',
+                    cancelButtonText: 'Western Union',
+                    icon: 'question'
+                });
+                if (choice) {
+                    // Compte bancaire modal
+                    const { value: formValues } = await Swal.fire({
+                        title: 'Transfert vers Compte Bancaire',
+                        html: `<input id="swal-bank" class="swal2-input" placeholder="Numéro du compte">
+                  <input id="swal-amount" type="number" class="swal2-input" placeholder="Montant">`,
+                        focusConfirm: false,
+                        preConfirm: () => {
+                            return [document.getElementById('swal-bank').value, document.getElementById('swal-amount').value];
+                        }
+                    });
+                    if (formValues) {
+                        const uid = auth.currentUser.uid;
+                        push(ref(db, 'transfers/' + uid), {
+                            type: 'bank',
+                            account: formValues[0],
+                            amount: formValues[1],
+                            status: 'pending',
+                            date: new Date().toISOString()
+                        });
+                        Swal.fire('Succès', 'Transfert enregistré', 'success');
+                    }
+                } else {
+                    // Western Union modal
+                    const { value: wuValues } = await Swal.fire({
+                        title: 'Transfert via Western Union',
+                        html: `<input id="wu-name" class="swal2-input" placeholder="Nom complet">
+                  <input id="wu-country" class="swal2-input" placeholder="Pays">
+                  <input id="wu-amount" type="number" class="swal2-input" placeholder="Montant">`,
+                        focusConfirm: false,
+                        preConfirm: () => {
+                            return [document.getElementById('wu-name').value, document.getElementById('wu-country').value, document.getElementById('wu-amount').value];
+                        }
+                    });
+                    if (wuValues) {
+                        const uid = auth.currentUser.uid;
+                        push(ref(db, 'transfers/' + uid), {
+                            type: 'western',
+                            name: wuValues[0],
+                            country: wuValues[1],
+                            amount: wuValues[2],
+                            status: 'pending',
+                            date: new Date().toISOString()
+                        });
+                        Swal.fire('Succès', 'Transfert Western Union enregistré', 'success');
+                    }
+                }
+            };
+        </script>
+
+</body>
+
+</html>  

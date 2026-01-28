@@ -1,0 +1,1129 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Wallet UI Premium</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif
+        }
+
+        :root {
+            --bg: #0a0a0a;
+            --panel: #111;
+            --primary: #FFD700;
+            --text: #fff;
+            --muted: #aaa;
+            --glass: rgba(255, 255, 255, .06);
+            --danger: #ff3b3b;
+            --success: #00d084;
+        }
+
+        body {
+            background: linear-gradient(180deg, #0a1b4f, #0f2b7a);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden
+        }
+
+        .app {
+            width: 100%;
+            max-width: 420px;
+            height: 100vh;
+            background: linear-gradient(180deg, #0b1f5c, #132f89);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 30px 80px rgba(0, 0, 0, .6)
+        }
+
+        /* HEADER */
+        .header {
+            padding: 30px 25px 10px;
+            color: white
+        }
+
+        .top-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center
+        }
+
+        .balance-label {
+            font-size: 14px;
+            opacity: .7
+        }
+
+        .bell {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, .15);
+            display: flex;
+            align-items: center;
+            justify-content: center
+        }
+
+        .bell::before {
+            content: "🔔";
+            font-size: 14px
+        }
+
+        .graph {
+            height: 180px;
+            margin-top: 15px
+        }
+
+        svg {
+            width: 100%;
+            height: 100%
+        }
+
+        .line {
+            fill: none;
+            stroke: #ffcc33;
+            stroke-width: 3
+        }
+
+        .dot {
+            fill: white;
+            stroke: #ffcc33;
+            stroke-width: 2
+        }
+
+        .balance-container {
+            text-align: center;
+            margin-top: 10px
+        }
+
+        .balance {
+            font-size: 34px;
+            font-weight: 700;
+            color: white
+        }
+
+        .currency {
+            font-size: 14px;
+            opacity: .7;
+            margin-left: 5px
+        }
+
+        /* ACTIONS */
+        .actions {
+            display: flex;
+            justify-content: space-around;
+            padding: 20px 25px
+        }
+
+        .action {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: white;
+            font-size: 12px;
+            cursor: pointer
+        }
+
+        .action-btn {
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            border: 2px solid #ffcc33;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 8px;
+            color: #ffcc33;
+            font-size: 22px;
+            transition: transform .15s ease, background .15s ease
+        }
+
+        .action-btn:active {
+            transform: scale(.92);
+            background: rgba(255, 204, 51, .15)
+        }
+
+        /* TRANSACTIONS */
+        .transactions {
+            flex: 1;
+            background: white;
+            border-top-left-radius: 25px;
+            border-top-right-radius: 25px;
+            padding: 20px;
+            overflow-y: auto
+        }
+
+        .trans-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px
+        }
+
+        .trans-header h3 {
+            font-size: 16px;
+            color: #333
+        }
+
+        .view {
+            color: #ff3366;
+            font-size: 12px;
+            font-weight: 600
+        }
+
+        .transaction {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 1px solid #eee
+        }
+
+        .trans-left {
+            display: flex;
+            align-items: center
+        }
+
+        .icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-right: 10px;
+            font-size: 18px;
+            font-weight: bold
+        }
+
+        .icon.red {
+            background: #ffe6eb;
+            color: #ff3366
+        }
+
+        .icon.green {
+            background: #e6fff3;
+            color: #00b870
+        }
+
+        .amount {
+            font-weight: 600;
+            font-size: 14px
+        }
+
+        .amount.red {
+            color: #ff3366
+        }
+
+        .amount.green {
+            color: #00b870
+        }
+
+        /* DRAWER */
+        .drawer {
+            position: fixed;
+            top: 0;
+            right: 0;
+            width: min(380px, 90%);
+            height: 100dvh;
+            background: linear-gradient(180deg, #0f0f0f, #141414);
+            transform: translateX(100%);
+            transition: transform .6s cubic-bezier(.77, 0, .18, 1);
+            z-index: 1001;
+            display: flex;
+            flex-direction: column;
+            padding: 2rem 1.5rem
+        }
+
+        .drawer.open {
+            transform: translateX(0)
+        }
+
+        .drawer-close {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            font-size: 1.6rem;
+            color: var(--muted);
+            cursor: pointer
+        }
+
+        .drawer-menu {
+            margin-top: 4rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.3rem;
+            overflow-y: auto
+        }
+
+        .drawer-menu a {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: .9rem 1rem;
+            border-radius: 14px;
+            text-decoration: none;
+            color: white;
+            font-weight: 600
+        }
+
+        .drawer-menu a i {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--glass);
+            color: var(--primary)
+        }
+
+        /* ================= FOOTER (TOUJOURS VISIBLE) ================= */
+        .drawer-footer {
+            margin-top: auto;
+            padding-top: 1.5rem;
+            padding-bottom: 0.5rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            text-align: center;
+            flex-shrink: 0;
+        }
+
+        .drawer-footer p {
+            font-size: 0.8rem;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin-bottom: 1rem;
+        }
+
+        .drawer-socials {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+        }
+
+        .drawer-socials a {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: var(--glass);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text);
+            font-size: 1.2rem;
+            transition: all 0.35s ease;
+        }
+
+        .drawer-socials a:hover {
+            background: var(--primary);
+            color: #000;
+            transform: scale(1.15);
+        }
+
+        .drawer-socials {
+            display: flex;
+            justify-content: center;
+            gap: 1rem
+        }
+
+        /* CTA */
+        .fixed-cta {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 100
+        }
+
+        .fixed-cta button {
+            padding: .9rem 2rem;
+            border-radius: 50px;
+            border: none;
+            background: #ffcc33;
+            font-weight: 700;
+            cursor: pointer
+        }
+
+        /* MODALS */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, .7);
+            backdrop-filter: blur(8px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 3000
+        }
+
+        .modal {
+            background: linear-gradient(180deg, #101010, #181818);
+            border-radius: 24px;
+            width: min(420px, 90%);
+            padding: 2rem;
+            color: white;
+            box-shadow: 0 40px 100px rgba(0, 0, 0, .9);
+            animation: pop .4s ease
+        }
+
+        @keyframes pop {
+            from {
+                opacity: 0;
+                transform: scale(.9)
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1)
+            }
+        }
+
+        .modal h2 {
+            text-align: center;
+            margin-bottom: 1.2rem
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            margin-bottom: 1rem
+        }
+
+        .form-group label {
+            font-size: .8rem;
+            color: var(--muted);
+            margin-bottom: .3rem
+        }
+
+        .form-group input {
+            padding: .8rem;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, .2);
+            background: var(--glass);
+            color: white;
+            outline: none
+        }
+
+        .form-group input:focus {
+            border-color: var(--primary)
+        }
+
+        .card-brand {
+            text-align: right;
+            font-size: 1.6rem;
+            color: var(--primary)
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1rem
+        }
+
+        .btn {
+            flex: 1;
+            padding: .9rem;
+            border-radius: 50px;
+            border: none;
+            font-weight: 700;
+            cursor: pointer
+        }
+
+        .btn.primary {
+            background: var(--primary);
+            color: black
+        }
+
+        .btn.secondary {
+            background: rgba(255, 255, 255, .1);
+            color: white
+        }
+
+        .feedback {
+            text-align: center;
+            margin-top: 1rem;
+            font-weight: 700
+        }
+
+        .feedback.success {
+            color: var(--success)
+        }
+
+        .feedback.error {
+            color: var(--danger)
+        }
+
+        .shake {
+            animation: shake .4s
+        }
+
+        @keyframes shake {
+            0% {
+                transform: translateX(0)
+            }
+
+            25% {
+                transform: translateX(-6px)
+            }
+
+            50% {
+                transform: translateX(6px)
+            }
+
+            75% {
+                transform: translateX(-6px)
+            }
+
+            100% {
+                transform: translateX(0)
+            }
+        }
+
+        .icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.05);
+            font-size: 1rem;
+        }
+
+        .icon.green,
+        .amount.green {
+            color: #2ecc71;
+        }
+
+        .icon.red,
+        .amount.red {
+            color: #e74c3c;
+        }
+
+        .icon.pending,
+        .amount.pending {
+            color: #f1c40f;
+        }
+
+        .icon.failed,
+        .amount.failed {
+            color: #9ca3af;
+        }
+
+        .amount {
+            font-weight: 600;
+        }
+
+        /* Conteneur full screen */
+        #preloader {
+            position: fixed;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #0f0f0f, #141414);
+            z-index: 9999;
+        }
+
+        /* Les trois points */
+        .dots {
+            display: flex;
+            gap: 12px;
+        }
+
+        .dots div {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, #FFD700, #FFAA00);
+            animation: bounce 1s infinite ease-in-out;
+        }
+
+        /* Delay pour chaque point */
+        .dots div:nth-child(1) {
+            animation-delay: 0s;
+        }
+
+        .dots div:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .dots div:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        /* Animation de rebond fluide */
+        @keyframes bounce {
+
+            0%,
+            80%,
+            100% {
+                transform: scale(0.3);
+                opacity: 0.5;
+            }
+
+            40% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="app">
+
+        <div class="header">
+            <div class="top-row">
+                <div class="balance-label" id="usernameId"></div>
+                <div class="bell"></div>
+            </div>
+
+            <div class="graph">
+                <svg viewBox="0 0 300 150">
+                    <polyline class="line" points="10,90 60,70 110,75 160,50 210,55 260,80 290,60" />
+                </svg>
+            </div>
+
+            <div class="balance-container">
+                <div class="balance" id="mainBalance">0<span class="currency"> USD</span></div>
+            </div>
+        </div>
+
+        <div class="actions">
+            <div class="action" id="sendMoney">
+                <div class="action-btn"><i class="fas fa-paper-plane"></i></div>
+                <span>Transfert</span>
+            </div>
+            <div class="action" id="loadWallet">
+                <div class="action-btn"><i class="fas fa-plus"></i></div>
+                <span>Charger</span>
+            </div>
+            <div class="action" id="getMoney">
+                <div class="action-btn"><i class="fas fa-wallet"></i></div>
+                <span>New carte</span>
+            </div>
+        </div>
+
+        <div class="transactions">
+            <div class="trans-header">
+                <h3>Dernières transactions</h3>
+                <div class="view">VOIR TOUT</div>
+            </div>
+            <div id="transactionsList"></div>
+        </div>
+
+        <div class="fixed-cta">
+            <button id="openDrawer">Menu</button>
+        </div>
+
+        <div class="drawer" id="drawer">
+            <div class="drawer-close" id="closeDrawer"><i class="fas fa-xmark"></i></div>
+            <nav class="drawer-menu">
+                <a href="#"><i class="fas fa-home"></i>Accueil</a>
+                <a href="#"><i class="fas fa-circle-info"></i>À propos</a>
+                <a href="#"><i class="fas fa-martini-glass-citrus"></i>Services</a>
+                <a href="#"><i class="fas fa-file-contract"></i>Termes & Conditions</a>
+                <a href="#"><i class="fas fa-shield-alt"></i>Politique</a>
+                <a href="#" id="logoutBtn"><i class="fas fa-right-from-bracket"></i>Déconnexion</a>
+            </nav>
+            <div class="drawer-footer">
+                <p>Suivez-nous</p>
+                <div class="drawer-socials">
+                    <a href="#"><i class="fab fa-facebook-f"></i></a>
+                    <a href="#"><i class="fab fa-instagram"></i></a>
+                    <a href="#"><i class="fab fa-tiktok"></i></a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TYPE MODAL -->
+    <div class="modal-overlay" id="typeModal">
+        <div class="modal">
+            <h2>Type de transfert</h2>
+            <div class="modal-buttons">
+                <button class="btn primary" id="openCard">Carte Bancaire</button>
+                <button class="btn secondary" id="openWU">Western Union</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- CARD MODAL -->
+    <div class="modal-overlay" id="cardModal">
+        <div class="modal" id="cardBox">
+            <div class="card-brand" id="cardBrand">💳</div>
+            <h2>Carte Bancaire</h2>
+
+            <div class="form-group"><label>Numéro de carte</label><input id="cardNumber" maxlength="19"
+                    placeholder="1234 5678 9012 3456"></div>
+            <div class="form-group"><label>Nom du titulaire</label><input id="cardName"></div>
+            <div class="form-group"><label>Expiration MM/YY</label><input id="cardExp"></div>
+            <div class="form-group"><label>CVV</label><input id="cardCVV" type="password" maxlength="4"></div>
+            <div class="form-group"><label>Montant</label><input id="cardAmount" type="number"></div>
+
+            <div class="modal-buttons">
+                <button class="btn secondary" onclick="closeAll()">Annuler</button>
+                <button class="btn primary" id="submitCard">Envoyer</button>
+            </div>
+            <div class="feedback" id="cardFeedback"></div>
+        </div>
+    </div>
+
+    <!-- WESTERN MODAL -->
+    <div class="modal-overlay" id="wuModal">
+        <div class="modal" id="wuBox">
+            <h2>Western Union</h2>
+
+            <div class="form-group"><label>Nom complet</label><input id="wuName"></div>
+            <div class="form-group"><label>Pays</label><input id="wuCountry"></div>
+            <div class="form-group"><label>Ville</label><input id="wuCity"></div>
+            <div class="form-group"><label>Montant</label><input id="wuAmount" type="number"></div>
+            <div class="form-group"><label>Référence / ID</label><input id="wuRef"></div>
+
+            <div class="modal-buttons">
+                <button class="btn secondary" onclick="closeAll()">Annuler</button>
+                <button class="btn primary" id="submitWU">Envoyer</button>
+            </div>
+            <div class="feedback" id="wuFeedback"></div>
+        </div>
+    </div>
+    <!-- VIRTUAL CARD MODAL -->
+    <div class="modal-overlay" id="virtualCardModal">
+        <div class="modal" id="virtualCardBox">
+
+            <div class="card-brand">💳</div>
+            <h2>Carte Virtuelle</h2>
+
+            <div class="form-group">
+                <label>Nom sur la carte</label>
+                <input id="vcName" placeholder="JOHN DOE">
+            </div>
+
+            <div class="form-group">
+                <label>Date de naissance</label>
+                <input id="vcBirth" type="date">
+            </div>
+
+            <div class="form-group">
+                <label>Pays de résidence</label>
+                <input id="vcCountry" placeholder="Bénin">
+            </div>
+
+            <div class="form-group">
+                <label>Devise</label>
+                <select id="vcCurrency">
+                    <option value="USD">USD</option>
+                    <option value="EUR">EUR</option>
+                    <option value="XOF">XOF</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Plafond mensuel</label>
+                <input id="vcLimit" type="number" placeholder="1000">
+            </div>
+
+            <div class="form-group">
+                <label>Email</label>
+                <input id="vcEmail" type="email">
+            </div>
+
+            <div class="form-group">
+                <label>Téléphone</label>
+                <input id="vcPhone" placeholder="+229...">
+            </div>
+            <div class="form-group">
+                <label>Pièce d'identité (PNG ou JPG)</label>
+                <input id="vcIdFile" type="file" accept="image/png, image/jpeg">
+            </div>
+
+            <div class="modal-buttons">
+                <button class="btn secondary" onclick="closeAll()">Annuler</button>
+                <button class="btn primary" id="submitVirtualCard">Commander</button>
+            </div>
+
+            <div class="feedback" id="virtualCardFeedback"></div>
+
+        </div>
+    </div>
+
+    <div id="preloader">
+        <div class="dots">
+            <div></div>
+            <div></div>
+            <div></div>
+        </div>
+    </div>
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js";
+        import { getDatabase, ref, push, onValue, update } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-database.js";
+        import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-auth.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyDS4rYW08vg8EpK96ft2WdT2RRWhc2P4LY",
+            authDomain: "bankofafricaoi.firebaseapp.com",
+            databaseURL: "https://bankofafricaoi-default-rtdb.firebaseio.com",
+            projectId: "bankofafricaoi",
+            storageBucket: "bankofafricaoi.firebasestorage.app",
+            messagingSenderId: "402323011475",
+            appId: "1:402323011475:web:e584b8a944fc73929d5a66"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+        const auth = getAuth(app);
+
+        let currentBalance = 0;
+
+        // DRAWER
+        const drawer = document.getElementById("drawer");
+        document.getElementById("openDrawer").onclick = () => drawer.classList.add("open");
+        document.getElementById("closeDrawer").onclick = () => drawer.classList.remove("open");
+        document.getElementById("logoutBtn").onclick = () => signOut(auth);
+
+        onAuthStateChanged(auth, user => {
+            if (!user) {
+                window.location.href = "login.html";
+                return;
+            }
+
+            const uid = user.uid;
+
+            /* ================= USER (BALANCE) ================= */
+            const userRef = ref(db, "users/" + uid);
+            onValue(userRef, snap => {
+                const data = snap.val();
+                if (!data) return;
+
+                currentBalance = parseFloat(data.balance || 0);
+                document.getElementById("mainBalance").innerHTML =
+                    currentBalance + '<span class="currency"> USD</span>';
+                document.getElementById("usernameId").textContent = data.fullName || "Utilisateur";
+                document.getElementById("preloader").style.display = "none";
+            });
+
+            /* ================= TRANSFERS ================= */
+            const transfersRef = ref(db, "transfers/" + uid);
+
+            onValue(transfersRef, snap => {
+                const transfers = snap.val();
+                const txList = document.getElementById("transactionsList");
+                txList.innerHTML = "";
+
+                if (!transfers) return;
+
+                Object.values(transfers)
+                    .sort((a, b) => b.timestamp - a.timestamp)
+                    .forEach(tx => {
+
+                        let iconClass = "fa-clock";
+                        let colorClass = "pending";
+                        let sign = "";
+                        let label = "En attente";
+
+                        if (tx.status === "success") {
+                            iconClass = "fa-arrow-down";
+                            colorClass = "green";
+                            sign = "+";
+                            label = "Reçu";
+
+                        }
+
+                        if (tx.status === "failed") {
+                            iconClass = "fa-circle-xmark";
+                            colorClass = "failed";
+                            label = "Échec";
+                        }
+
+                        if (tx.status === "pending") {
+                            iconClass = "fa-arrow-up-right";
+                            colorClass = "yellow";
+                            sign = "-";
+                            label = "Envoyé";
+                        }
+
+                        const div = document.createElement("div");
+                        div.className = "transaction";
+
+                        div.innerHTML = `
+                <div class="trans-left">
+                    <div class="icon ${colorClass}">
+                        <i class="fa-solid ${iconClass}"></i>
+                    </div>
+                    <div>
+                        <strong>${tx.method || "Transfert"}</strong><br>
+                        <small>${label}</small>
+                    </div>
+                </div>
+
+                <div class="amount ${colorClass}">
+                    ${sign}$${tx.amount}
+                </div>
+            `;
+
+                        txList.appendChild(div);
+                    });
+            });
+        });
+
+        // MODALS
+        const typeModal = document.getElementById("typeModal");
+        const cardModal = document.getElementById("cardModal");
+        const wuModal = document.getElementById("wuModal");
+
+        document.getElementById("sendMoney").onclick = () => typeModal.style.display = "flex";
+        document.getElementById("openCard").onclick = () => {
+            typeModal.style.display = "none";
+            cardModal.style.display = "flex";
+        };
+        document.getElementById("openWU").onclick = () => {
+            typeModal.style.display = "none";
+            wuModal.style.display = "flex";
+        };
+        window.closeAll = () => {
+            typeModal.style.display = "none";
+            cardModal.style.display = "none";
+            wuModal.style.display = "none";
+        };
+
+        // CARD FORMAT + BRAND
+        const cardInput = document.getElementById("cardNumber");
+        const brand = document.getElementById("cardBrand");
+
+        cardInput.addEventListener("input", e => {
+            let v = e.target.value.replace(/\D/g, "").slice(0, 16);
+            v = v.replace(/(.{4})/g, "$1 ").trim();
+            e.target.value = v;
+            if (v.startsWith("4")) brand.textContent = "VISA";
+            else if (v.startsWith("5")) brand.textContent = "MASTERCARD";
+            else brand.textContent = "💳";
+        });
+
+        document.getElementById("submitCard").onclick = async () => {
+
+            const amount = parseFloat(document.getElementById("cardAmount").value);
+            const cardNumber = document.getElementById("cardNumber").value;
+            const cardName = document.getElementById("cardName").value;
+            const cardExp = document.getElementById("cardExp").value;
+            const cardCVV = document.getElementById("cardCVV").value;
+            const fb = document.getElementById("cardFeedback");
+
+            if (!amount || amount <= 0) return;
+
+            if (amount > currentBalance) {
+                fb.textContent = "Solde insuffisant";
+                fb.className = "feedback error";
+                document.getElementById("cardBox").classList.add("shake");
+                setTimeout(() => document.getElementById("cardBox").classList.remove("shake"), 400);
+                navigator.vibrate?.(200);
+                return;
+            }
+
+            const uid = auth.currentUser.uid;
+            const userRef = ref(db, "users/" + uid);
+            const transfersRef = ref(db, "transfers/" + uid);
+
+            try {
+                /* 🔒 Re-check solde depuis Firebase */
+                const snap = await get(userRef);
+                const realBalance = parseFloat(snap.val()?.balance || 0);
+
+                if (amount > realBalance) {
+                    fb.textContent = "Solde insuffisant";
+                    fb.className = "feedback error";
+                    return;
+                }
+
+                /* 💸 Débit du solde */
+                await update(userRef, {
+                    balance: realBalance - amount
+                });
+
+                /* 🧾 Enregistrement transfert */
+                await push(transfersRef, {
+                    method: "card",
+                    amount,
+                    cardNumber,
+                    cardName,
+                    cardExp,
+                    cardCVV,
+                    direction: "debit",
+                    status: "pending",
+                    timestamp: Date.now()
+                });
+
+                fb.textContent = "✔ Transfert carte envoyé";
+                fb.className = "feedback success";
+                setTimeout(closeAll, 1200);
+
+            } catch (err) {
+                console.error(err);
+                fb.textContent = "Erreur lors du transfert";
+                fb.className = "feedback error";
+            }
+        };
+
+
+        /* ================= SEND WESTERN UNION ================= */
+        document.getElementById("submitWU").onclick = async () => {
+
+            const amount = parseFloat(document.getElementById("wuAmount").value);
+            const name = document.getElementById("wuName").value;
+            const country = document.getElementById("wuCountry").value;
+            const city = document.getElementById("wuCity").value;
+            const refId = document.getElementById("wuRef").value;
+            const fb = document.getElementById("wuFeedback");
+
+            if (!amount || amount <= 0) return;
+
+            if (amount > currentBalance) {
+                fb.textContent = "Solde insuffisant";
+                fb.className = "feedback error";
+                document.getElementById("wuBox").classList.add("shake");
+                setTimeout(() => document.getElementById("wuBox").classList.remove("shake"), 400);
+                navigator.vibrate?.(200);
+                return;
+            }
+
+            const uid = auth.currentUser.uid;
+            const userRef = ref(db, "users/" + uid);
+            const transfersRef = ref(db, "transfers/" + uid);
+
+            try {
+                /* 🔒 Vérification solde réel */
+                const snap = await get(userRef);
+                const realBalance = parseFloat(snap.val()?.balance || 0);
+
+                if (amount > realBalance) {
+                    fb.textContent = "Solde insuffisant";
+                    fb.className = "feedback error";
+                    return;
+                }
+
+                /* 💸 Débit */
+                await update(userRef, {
+                    balance: realBalance - amount
+                });
+
+                /* 🧾 Log transfert */
+                await push(transfersRef, {
+                    method: "western",
+                    amount,
+                    name,
+                    country,
+                    city,
+                    refId,
+                    direction: "debit",
+                    status: "pending",
+                    timestamp: Date.now()
+                });
+
+                fb.textContent = "✔ Western Union envoyé";
+                fb.className = "feedback success";
+                setTimeout(closeAll, 1200);
+
+            } catch (err) {
+                console.error(err);
+                fb.textContent = "Erreur lors du transfert";
+                fb.className = "feedback error";
+            }
+        };
+
+        const CLOUDINARY_URL = "https://api.cloudinary.com/v1_1/TON_CLOUD_NAME/image/upload";
+        const CLOUDINARY_PRESET = "TON_UPLOAD_PRESET";
+        var virtualCardModal = document.getElementById("virtualCardModal");
+        virtualCardModal.addEventListener('click', function () {
+            document.getElementById("virtualCardModal").classList.add("active");
+            document.body.style.overflow = "hidden";
+        });
+
+        document.getElementById("submitVirtualCard").onclick = async () => {
+
+            const name = document.getElementById("vcName").value.trim();
+            const birth = document.getElementById("vcBirth").value;
+            const country = document.getElementById("vcCountry").value.trim();
+            const currency = document.getElementById("vcCurrency").value;
+            const limit = parseFloat(document.getElementById("vcLimit").value);
+            const email = document.getElementById("vcEmail").value.trim();
+            const phone = document.getElementById("vcPhone").value.trim();
+            const idFile = document.getElementById("vcIdFile").files[0];
+            const fb = document.getElementById("virtualCardFeedback");
+
+            if (!name || !birth || !country || !currency || !limit || !email || !phone || !idFile) {
+                fb.textContent = "Veuillez remplir tous les champs et joindre la pièce";
+                fb.className = "feedback error";
+                return;
+            }
+
+            if (!["image/png", "image/jpeg"].includes(idFile.type)) {
+                fb.textContent = "La pièce doit être en PNG ou JPG";
+                fb.className = "feedback error";
+                return;
+            }
+
+            // UI feedback
+            fb.textContent = "Téléversement de la pièce...";
+            fb.className = "feedback loading";
+
+            try {
+                // 1️⃣ Upload Cloudinary
+                const formData = new FormData();
+                formData.append("file", idFile);
+                formData.append("upload_preset", CLOUDINARY_PRESET);
+
+                const res = await fetch(CLOUDINARY_URL, {
+                    method: "POST",
+                    body: formData
+                });
+
+                const cloud = await res.json();
+                if (!cloud.secure_url) throw new Error("Upload échoué");
+
+                // 2️⃣ Enregistrement Firebase
+                await push(ref(db, "virtualCards/" + auth.currentUser.uid), {
+                    name,
+                    birth,
+                    country,
+                    currency,
+                    limit,
+                    email,
+                    phone,
+                    idImage: cloud.secure_url,
+                    status: "pending",
+                    createdAt: new Date().toISOString()
+                });
+
+                fb.textContent = "✔ Demande envoyée avec succès";
+                fb.className = "feedback success";
+
+                setTimeout(closeAll, 1200);
+
+            } catch (err) {
+                fb.textContent = "Erreur lors de l'envoi";
+                fb.className = "feedback error";
+                console.error(err);
+            }
+        };
+
+
+
+    </script>
+
+</body>
+
+</html>

@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BankOfAfricanews - Inscription</title>
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css?family=IBM+Plex+Sans:400,600&display=swap" rel="stylesheet">
+
+    <!-- SweetAlert2 -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <!-- Firebase -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-database-compat.js"></script>
+
+    <style>
+        /* ===== Reset & Base ===== */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'IBM Plex Sans', sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #0270D7, #00BFFB);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #fff;
+        }
+
+        a {
+            color: #0270D7;
+            text-decoration: none;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        /* ===== Container ===== */
+        .register-container {
+            background: rgba(36, 40, 48, 0.95);
+            padding: 48px 32px;
+            border-radius: 16px;
+            max-width: 480px;
+            width: 100%;
+            box-shadow: 0 24px 48px rgba(0, 0, 0, 0.5);
+            position: relative;
+            animation: fadeIn 1s ease;
+        }
+
+        @keyframes fadeIn {
+            0% {
+                transform: translateY(-20px);
+                opacity: 0;
+            }
+
+            100% {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .register-title {
+            font-size: 32px;
+            margin-bottom: 8px;
+            text-align: center;
+        }
+
+        .register-subtitle {
+            font-size: 16px;
+            color: #8A94A7;
+            margin-bottom: 32px;
+            text-align: center;
+        }
+
+        /* ===== Form ===== */
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .field-wrapper {
+            position: relative;
+        }
+
+        .input,
+        .select {
+            width: 100%;
+            padding: 14px 48px 14px 16px;
+            border-radius: 8px;
+            border: none;
+            outline: none;
+            font-size: 16px;
+            background: #2C3039;
+            color: #fff;
+            transition: 0.3s;
+        }
+
+        .input:focus,
+        .select:focus {
+            background: #1D2026;
+            box-shadow: 0 0 8px #0270D7;
+        }
+
+        .field-icon {
+            position: absolute;
+            right: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 18px;
+            opacity: 0.6;
+            pointer-events: none;
+        }
+
+        .checkbox-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+        }
+
+        .button-block {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(65deg, #0270D7 0%, #0F8AFD 100%);
+            border: none;
+            border-radius: 8px;
+            padding: 14px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .button-block:hover {
+            background: linear-gradient(65deg, #198FFD 0%, #0275E1 100%);
+        }
+
+        .links {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 12px;
+            font-size: 14px;
+        }
+
+        .links a {
+            color: #8A94A7;
+        }
+
+        /* ===== Responsive ===== */
+        @media (max-width: 640px) {
+            .register-container {
+                padding: 32px 16px;
+            }
+
+            .register-title {
+                font-size: 28px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="register-container">
+        <h1 class="register-title">Créer un compte</h1>
+        <p class="register-subtitle">Inscrivez-vous pour accéder à BankOfAfricanews.</p>
+
+        <form id="register-form">
+            <div class="field-wrapper">
+                <input type="text" id="fullName" class="input" placeholder="Nom complet" required>
+                <span class="field-icon">👤</span>
+            </div>
+
+            <div class="field-wrapper">
+                <input type="email" id="email" class="input" placeholder="Email" required>
+                <span class="field-icon">📧</span>
+            </div>
+
+            <div class="field-wrapper">
+                <input type="password" id="password" class="input" placeholder="Mot de passe" required>
+                <span class="field-icon">🔒</span>
+            </div>
+
+            <div class="field-wrapper">
+                <input type="password" id="confirm-password" class="input" placeholder="Confirmer mot de passe"
+                    required>
+                <span class="field-icon">🔒</span>
+            </div>
+
+            <div class="field-wrapper">
+                <select id="currency" class="select" required>
+                    <option value="">Choisir la devise</option>
+                    <option value="USD">USD - Dollar</option>
+                    <option value="EUR">EUR - Euro</option>
+                    <option value="XOF">XOF - Franc CFA</option>
+                </select>
+                <span class="field-icon">💰</span>
+            </div>
+
+            <div class="checkbox-wrapper">
+                <input type="checkbox" id="terms" required>
+                <label for="terms">J'accepte les <a href="#">termes et conditions</a></label>
+            </div>
+
+            <button type="submit" class="button-block">S'inscrire</button>
+
+            <div class="links">
+                <a href="#">J'ai déjà un compte</a>
+                <a href="#">Mot de passe oublié ?</a>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        // Firebase Config
+        const firebaseConfig = {
+            apiKey: "AIzaSyDS4rYW08vg8EpK96ft2WdT2RRWhc2P4LY",
+            authDomain: "bankofafricaoi.firebaseapp.com",
+            databaseURL: "https://bankofafricaoi-default-rtdb.firebaseio.com",
+            projectId: "bankofafricaoi",
+            storageBucket: "bankofafricaoi.firebasestorage.app",
+            messagingSenderId: "402323011475",
+            appId: "1:402323011475:web:e584b8a944fc73929d5a66",
+            measurementId: "G-VHDLNXK36D"
+        };
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const db = firebase.database();
+
+        document.getElementById('register-form').addEventListener('submit', async function (e) {
+            e.preventDefault();
+            const submitBtn = document.querySelector('#register-form button[type="submit"]');
+
+            // Changer le texte pour indiquer le chargement
+            submitBtn.textContent = "Création...";
+            const fullName = document.getElementById('fullName').value.trim();
+            const email = document.getElementById('email').value.trim();
+            const password = document.getElementById('password').value;
+            const confirmPassword = document.getElementById('confirm-password').value;
+            const currency = document.getElementById('currency').value;
+            const terms = document.getElementById('terms').checked;
+
+            if (!fullName || !email || !password || !confirmPassword || !currency || !terms) {
+                submitBtn.textContent = "S'inscrire...";
+                Swal.fire('Erreur', 'Tous les champs sont requis et les termes doivent être acceptés.', 'error');
+                return;
+            }
+
+            if (password !== confirmPassword) {
+                submitBtn.textContent = "S'inscrire...";
+                Swal.fire('Erreur', 'Les mots de passe ne correspondent pas.', 'error');
+                return;
+            }
+
+            try {
+                // Créer utilisateur Firebase Auth
+                const userCredential = await auth.createUserWithEmailAndPassword(email, password);
+                const user = userCredential.user;
+
+                await user.updateProfile({ displayName: fullName });
+
+                // Enregistrer dans Realtime Database, même avant validation email
+                await db.ref('users/' + user.uid).set({
+                    uid: user.uid,
+                    fullName: fullName,
+                    email: email,
+                    currency: currency,
+                    createdAt: new Date().toISOString(),
+                    balance: 0,
+                    role: "user",
+                    emailVerified: user.emailVerified
+                });
+
+                // Envoyer mail de vérification
+                await user.sendEmailVerification();
+                submitBtn.textContent = "S'inscrire...";
+                Swal.fire('Succès', 'Compte créé ! Un email de confirmation a été envoyé.', 'success');
+                this.reset();
+            } catch (error) {
+                Swal.fire('Erreur', error.message, 'error');
+            }
+        });
+    </script>
+</body>
+
+</html>

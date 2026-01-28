@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BankOfAfricanews - Profil</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <style>
+        :root {
+            --bg: #0f1218;
+            --card-bg: #1c1f27;
+            --primary: #0270D7;
+            --secondary: #00BFFB;
+            --text: #fff;
+            --muted: #8a94a7;
+            --glass: rgba(255, 255, 255, 0.08);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: var(--text);
+        }
+
+        .profile-container {
+            width: 90%;
+            max-width: 460px;
+            background: var(--card-bg);
+            border-radius: 24px;
+            padding: 2rem;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            height: 100vh;
+            overflow-y: auto;
+        }
+
+        .avatar-wrapper {
+            position: relative;
+            margin-bottom: 2rem;
+            width: 140px;
+            height: 140px;
+        }
+
+        .avatar-wrapper img {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .avatar-wrapper input[type="file"] {
+            position: absolute;
+            width: 140px;
+            height: 140px;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        .avatar-wrapper label {
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            width: 40px;
+            height: 40px;
+            background: var(--primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: 0.3s;
+            color: #000;
+        }
+
+        .avatar-wrapper label:hover {
+            background: var(--secondary);
+        }
+
+        .user-info {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            margin-bottom: 1.5rem;
+        }
+
+        .user-info label {
+            display: block;
+            font-size: 0.85rem;
+            color: var(--muted);
+            margin-bottom: 4px;
+            text-align: left;
+        }
+
+        .user-info input,
+        .user-info select {
+            width: 100%;
+            padding: 12px;
+            border-radius: 12px;
+            border: none;
+            background: #2c3039;
+            color: #fff;
+            font-size: 1rem;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        .user-info input:focus,
+        .user-info select:focus {
+            background: #1d2026;
+            box-shadow: 0 0 0 2px var(--primary);
+        }
+
+        .action-btn {
+            width: 100%;
+            padding: 14px 0;
+            border-radius: 12px;
+            border: none;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: 0.3s;
+            margin-bottom: 12px;
+        }
+
+        .update-btn {
+            background: linear-gradient(65deg, var(--primary), var(--secondary));
+            color: #000;
+        }
+
+        .update-btn:hover {
+            background: linear-gradient(65deg, var(--secondary), var(--primary));
+        }
+
+        .password-btn {
+            background: var(--glass);
+            color: var(--text);
+        }
+
+        .password-btn:hover {
+            background: var(--primary);
+            color: #000;
+        }
+
+        .logout-btn {
+            background: transparent;
+            color: var(--muted);
+        }
+
+        .logout-btn:hover {
+            color: var(--primary);
+        }
+
+        .section-title {
+            width: 100%;
+            text-align: left;
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin: 16px 0 8px;
+            color: var(--text);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="profile-container">
+        <div class="avatar-wrapper">
+            <img id="avatarImg" src="https://via.placeholder.com/140?text=👤" alt="Avatar">
+            <input type="file" id="avatarInput" accept="image/*">
+            <label for="avatarInput"><i class="fas fa-camera"></i></label>
+        </div>
+
+        <div class="user-info">
+            <div>
+                <label>Nom complet</label>
+                <input type="text" id="fullName">
+            </div>
+            <div>
+                <label>Email (non modifiable)</label>
+                <input type="email" id="email" disabled>
+            </div>
+            <div>
+                <label>Devise</label>
+                <select id="currency">
+                    <option value="USD">USD - Dollar</option>
+                    <option value="EUR">EUR - Euro</option>
+                    <option value="XOF">XOF - Franc CFA</option>
+                </select>
+            </div>
+        </div>
+
+        <button class="action-btn update-btn" id="updateBtn">Mettre à jour profil</button>
+        <button class="action-btn password-btn" id="changePassBtn">Changer mot de passe</button>
+        <button class="action-btn logout-btn" id="logoutBtn">Se déconnecter</button>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js";
+        import { getDatabase, ref, get, update } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-database.js";
+        import { getAuth, onAuthStateChanged, signOut, sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-auth.js";
+
+        // Firebase config
+        const firebaseConfig = {
+            apiKey: "AIzaSyDS4rYW08vg8EpK96ft2WdT2RRWhc2P4LY",
+            authDomain: "bankofafricaoi.firebaseapp.com",
+            databaseURL: "https://bankofafricaoi-default-rtdb.firebaseio.com",
+            projectId: "bankofafricaoi",
+            storageBucket: "bankofafricaoi.appspot.com",
+            messagingSenderId: "402323011475",
+            appId: "1:402323011475:web:e584b8a944fc73929d5a66"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+        const auth = getAuth(app);
+
+        const avatarImg = document.getElementById("avatarImg");
+        const avatarInput = document.getElementById("avatarInput");
+        const fullNameInput = document.getElementById("fullName");
+        const emailInput = document.getElementById("email");
+        const currencySelect = document.getElementById("currency");
+        const updateBtn = document.getElementById("updateBtn");
+        const changePassBtn = document.getElementById("changePassBtn");
+        const logoutBtn = document.getElementById("logoutBtn");
+
+        let currentUserUID = null;
+        let photoURL = null;
+
+        onAuthStateChanged(auth, async (user) => {
+            if (user) {
+                currentUserUID = user.uid;
+                emailInput.value = user.email;
+                const snapshot = await get(ref(db, `users/${currentUserUID}`));
+                if (snapshot.exists()) {
+                    const data = snapshot.val();
+                    fullNameInput.value = data.fullName || "";
+                    currencySelect.value = data.currency || "USD";
+                    avatarImg.src = data.photoURL || "https://via.placeholder.com/140?text=👤";
+                    photoURL = data.photoURL || "";
+                }
+            } else {
+                window.location.href = "login.html";
+            }
+        });
+
+        // Upload avatar via Cloudinary
+        avatarInput.addEventListener("change", async () => {
+            const file = avatarInput.files[0];
+            if (file) {
+                const formData = new FormData();
+                formData.append("file", file);
+                formData.append("upload_preset", "YOUR_UPLOAD_PRESET"); // <-- remplace par ton preset Cloudinary
+                try {
+                    const res = await fetch("https://api.cloudinary.com/v1_1/YOUR_CLOUD_NAME/image/upload", {
+                        method: "POST",
+                        body: formData
+                    });
+                    const data = await res.json();
+                    photoURL = data.secure_url;
+                    avatarImg.src = photoURL;
+                } catch (err) {
+                    console.error(err);
+                    Swal.fire("Erreur", "Impossible d'uploader l'image", "error");
+                }
+            }
+        });
+
+        // Update profile
+        updateBtn.addEventListener("click", async () => {
+            if (!fullNameInput.value || !currencySelect.value) {
+                Swal.fire("Erreur", "Tous les champs sont requis", "error");
+                return;
+            }
+            try {
+                await update(ref(db, `users/${currentUserUID}`), {
+                    fullName: fullNameInput.value,
+                    currency: currencySelect.value,
+                    photoURL: photoURL
+                });
+                Swal.fire("Succès", "Profil mis à jour", "success");
+            } catch (err) {
+                console.error(err);
+                Swal.fire("Erreur", "Impossible de mettre à jour", "error");
+            }
+        });
+
+        // Changer mot de passe
+        changePassBtn.addEventListener("click", async () => {
+            if (!auth.currentUser) return;
+            try {
+                await sendPasswordResetEmail(auth, auth.currentUser.email);
+                Swal.fire("Succès", "Email pour changer le mot de passe envoyé", "success");
+            } catch (err) {
+                console.error(err);
+                Swal.fire("Erreur", "Impossible d'envoyer l'email", "error");
+            }
+        });
+
+        // Logout
+        logoutBtn.addEventListener("click", async () => {
+            await signOut(auth);
+            window.location.href = "login.html";
+        });
+    </script>
+</body>
+
+</html>
