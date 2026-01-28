@@ -3,7 +3,7 @@
 
 <head>
     <meta charset="UTF-8">
-    <title>Wallet UI Premium</title>
+    <title>Bank Of Africa News</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
@@ -1051,6 +1051,7 @@
             }
         };
 
+
         const CLOUDINARY_URL = "https://api.cloudinary.com/v1_1/dnvqwqljt/image/upload";
         const CLOUDINARY_PRESET = "unsigned-services";
         var getMoneyOpen = document.getElementById("virtualCardModal");
@@ -1126,7 +1127,12 @@
             }
         };
 
-
+        window.closeAll = () => {
+            document.getElementById("wuModal").style.display = "none";
+        }
+        window.closeAll = () => {
+            document.getElementById("cardModal").style.display = "none";
+        }
 
     </script>
 
