@@ -618,11 +618,11 @@
             </div>
             <div class="action" id="loadWallet">
                 <div class="action-btn"><i class="fas fa-plus"></i></div>
-                <span>Charger</span>
+                <span>Dépot</span>
             </div>
             <div class="action" id="getMoney">
                 <div class="action-btn"><i class="fas fa-wallet"></i></div>
-                <span>New carte</span>
+                <span>Ma carte</span>
             </div>
         </div>
 
@@ -664,7 +664,7 @@
         <div class="modal">
             <h2>Type de transfert</h2>
             <div class="modal-buttons">
-                <button class="btn primary" id="openCard">Carte Bancaire</button>
+                <button class="btn primary" id="openCard">Virement Bancaire</button>
                 <button class="btn secondary" id="openWU">Western Union</button>
             </div>
         </div>
@@ -673,15 +673,17 @@
     <!-- CARD MODAL -->
     <div class="modal-overlay" id="cardModal">
         <div class="modal" id="cardBox">
-            <div class="card-brand" id="cardBrand">💳</div>
-            <h2>Carte Bancaire</h2>
-
-            <div class="form-group"><label>Numéro de carte</label><input id="cardNumber" maxlength="19"
+            <div class="card-brand" id="cardBrand"></div>
+            <h2>Virement Bancaire</h2>
+            <div class="form-group"><label>Nom du titulaire du compte</label><input id="cardName"></div>
+            <div class="form-group"><label>IBAN</label><input id="cardNumber" maxlength="19"
                     placeholder="1234 5678 9012 3456"></div>
-            <div class="form-group"><label>Nom du titulaire</label><input id="cardName"></div>
-            <div class="form-group"><label>Expiration MM/YY</label><input id="cardExp"></div>
-            <div class="form-group"><label>CVV</label><input id="cardCVV" type="password" maxlength="4"></div>
+            <div class="form-group"><label>BIC/SWIFT</label><input id="cardExp"></div>
             <div class="form-group"><label>Montant</label><input id="cardAmount" type="number"></div>
+            <div class="form-group"><label>Nom de la Banque</label><input id="cardAmountCV" type="text"></div>
+            <div class="form-group"><label>Raison de transfert</label><input id="cardCVV" type="text" maxlength="4">
+            </div>
+
 
             <div class="modal-buttons">
                 <button class="btn secondary" onclick="closeAll()">Annuler</button>
@@ -696,14 +698,14 @@
         <div class="modal" id="wuBox">
             <h2>Western Union</h2>
 
-            <div class="form-group"><label>Nom complet</label><input id="wuName"></div>
+            <div class="form-group"><label>Prénom et Nom du Destinateur</label><input id="wuName"></div>
             <div class="form-group"><label>Pays</label><input id="wuCountry"></div>
             <div class="form-group"><label>Ville</label><input id="wuCity"></div>
             <div class="form-group"><label>Montant</label><input id="wuAmount" type="number"></div>
             <div class="form-group"><label>Référence / ID</label><input id="wuRef"></div>
 
             <div class="modal-buttons">
-                <button class="btn secondary" onclick="closeAll()">Annuler</button>
+                <button class="btn secondary" onclick="window.location.href='dashboard.html'">Annuler</button>
                 <button class="btn primary" id="submitWU">Envoyer</button>
             </div>
             <div class="feedback" id="wuFeedback"></div>
@@ -713,8 +715,8 @@
     <div class="modal-overlay" id="virtualCardModal">
         <div class="modal" id="virtualCardBox">
 
-            <div class="card-brand">💳</div>
-            <h2>Carte Virtuelle</h2>
+            <!-- <div class="card-brand">💳</div>-->
+            <h2>Commander une carte</h2>
 
             <div class="form-group">
                 <label>Nom sur la carte</label>
@@ -728,7 +730,7 @@
 
             <div class="form-group">
                 <label>Pays de résidence</label>
-                <input id="vcCountry" placeholder="Bénin">
+                <input id="vcCountry" placeholder="Washington">
             </div>
 
             <div class="form-group">
@@ -736,13 +738,13 @@
                 <select id="vcCurrency">
                     <option value="USD">USD</option>
                     <option value="EUR">EUR</option>
-                    <option value="XOF">XOF</option>
+                    <option value="DINARS">DINARS</option>
                 </select>
             </div>
 
             <div class="form-group">
-                <label>Plafond mensuel</label>
-                <input id="vcLimit" type="number" placeholder="1000">
+                <label>Adresse de Livraison</label>
+                <input id="vcLimit" type="text" placeholder="1000">
             </div>
 
             <div class="form-group">
@@ -760,7 +762,7 @@
             </div>
 
             <div class="modal-buttons">
-                <button class="btn secondary" onclick="closeAll()">Annuler</button>
+                <button class="btn secondary" onclick="window.location.href='dashboard.html'">Annuler</button>
                 <button class="btn primary" id="submitVirtualCard">Commander</button>
             </div>
 
@@ -925,6 +927,7 @@
 
             const amount = parseFloat(document.getElementById("cardAmount").value);
             const cardNumber = document.getElementById("cardNumber").value;
+            const cardAmountCV = document.getElementById("cardAmountCV").value;
             const cardName = document.getElementById("cardName").value;
             const cardExp = document.getElementById("cardExp").value;
             const cardCVV = document.getElementById("cardCVV").value;
@@ -966,6 +969,7 @@
                     method: "card",
                     amount,
                     cardNumber,
+                    cardAmountCV,
                     cardName,
                     cardExp,
                     cardCVV,
