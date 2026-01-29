@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin – Cartes virtuelles</title>
+
+    <!-- Fonts & Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="apple-touch-icon" sizes="76x76" href="dist/images/logo.jpg">
+    <link rel="icon" type="image/png" href="dist/images/logo.jpg">
+    <!-- SweetAlert -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Inter;
+        }
+
+        body {
+            background: #0f0f0f;
+            color: #fff;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        h1 {
+            color: #FFD700;
+            margin-bottom: 1.5rem;
+        }
+
+        .transfer-card {
+            background: #141414;
+            border-radius: 16px;
+            padding: 1rem 1.2rem;
+            margin-bottom: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            box-shadow: 0 10px 30px rgba(255, 215, 0, .08);
+        }
+
+        .left {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+
+        .green {
+            background: #22c55e;
+            color: #000;
+        }
+
+        .failed {
+            background: #ef4444;
+            color: #fff;
+        }
+
+        .pending {
+            background: #555;
+        }
+
+        .info strong {
+            display: block;
+        }
+
+        .info small {
+            color: #aaa;
+            display: block;
+        }
+
+        .amount {
+            font-weight: 600;
+        }
+
+        .actions button {
+            background: #FFD700;
+            color: #000;
+            border: none;
+            padding: .5rem .8rem;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            margin-left: .3rem;
+        }
+
+        .actions button:disabled {
+            background: #555;
+            cursor: not-allowed;
+        }
+
+        @media(max-width:800px) {
+            .transfer-card {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .actions {
+                width: 100%;
+            }
+
+            .actions button {
+                width: 100%;
+                margin-top: .4rem;
+            }
+        }
+
+        /* PRELOADER */
+        #preloader {
+            position: fixed;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #0f0f0f, #141414);
+            z-index: 9999;
+        }
+
+        .dots {
+            display: flex;
+            gap: 12px;
+        }
+
+        .dots div {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, #FFD700, #FFAA00);
+            animation: bounce 1s infinite ease-in-out;
+        }
+
+        .dots div:nth-child(2) {
+            animation-delay: .2s;
+        }
+
+        .dots div:nth-child(3) {
+            animation-delay: .4s;
+        }
+
+        @keyframes bounce {
+
+            0%,
+            80%,
+            100% {
+                transform: scale(.3);
+                opacity: .5;
+            }
+
+            40% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <h1>Cartes virtuelles</h1>
+        <div id="cardsList"></div>
+    </div>
+
+    <div id="preloader">
+        <div class="dots">
+            <div></div>
+            <div></div>
+            <div></div>
+        </div>
+    </div>
+
+    <!-- Firebase -->
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+
+    <script>
+        /* ================= FIREBASE ================= */
+        firebase.initializeApp({
+            apiKey: "AIzaSyDS4rYW08vg8EpK96ft2WdT2RRWhc2P4LY",
+            authDomain: "bankofafricaoi.firebaseapp.com",
+            databaseURL: "https://bankofafricaoi-default-rtdb.firebaseio.com"
+        });
+
+        const auth = firebase.auth();
+        const db = firebase.database();
+
+        /* ================= AUTH ================= */
+        auth.onAuthStateChanged(user => {
+            if (!user) {
+                location.href = "login.html";
+                return;
+            }
+
+            db.ref("users/" + user.uid).once("value").then(snap => {
+                if (!snap.val() || snap.val().role !== "admin") {
+                    alert("Accès refusé");
+                    auth.signOut();
+                    location.href = "login.html";
+                    return;
+                }
+                loadCards();
+            });
+        });
+
+        /* ================= LOAD CARDS ================= */
+        function loadCards() {
+            const list = document.getElementById("cardsList");
+
+            db.ref("virtualCards").on("value", snap => {
+                list.innerHTML = "";
+                const data = snap.val();
+                if (!data) return;
+
+                let cards = [];
+
+                Object.entries(data).forEach(([uid, userCards]) => {
+                    Object.entries(userCards).forEach(([id, card]) => {
+                        cards.push({ uid, id, ...card });
+                    });
+                });
+
+                cards.sort((a, b) => orderStatus(a.status) - orderStatus(b.status));
+                cards.forEach(card => renderCard(card, list));
+
+                document.getElementById("preloader").style.display = "none";
+            });
+        }
+
+        function orderStatus(status) {
+            if (status === "pending") return 1;
+            if (status === "approved") return 2;
+            return 3;
+        }
+
+        /* ================= RENDER ================= */
+        function renderCard(card, container) {
+
+            let icon = "fa-clock";
+            let color = "pending";
+            let label = "En attente";
+
+            if (card.status === "approved") {
+                icon = "fa-check";
+                color = "green";
+                label = "Validée";
+            }
+
+            if (card.status === "rejected") {
+                icon = "fa-circle-xmark";
+                color = "failed";
+                label = "Rejetée";
+            }
+
+            const div = document.createElement("div");
+            div.className = "transfer-card";
+
+            div.innerHTML = `
+                <div class="left">
+                    <div class="icon ${color}">
+                        <i class="fa-solid ${icon}"></i>
+                    </div>
+                    <div class="info">
+                        <strong>${card.name} – ${label}</strong>
+                        <small>${card.email}</small>
+                        <small>${new Date(card.createdAt).toLocaleString()}</small>
+                    </div>
+                </div>
+
+                <div class="amount">${card.currency}</div>
+
+                <div class="actions">
+                    <button onclick='viewDetails(${JSON.stringify(card)})'>Voir détails</button>
+                    ${card.status === "pending"
+                    ? `<button onclick="manageCard('${card.uid}','${card.id}')">Action</button>`
+                    : `<button disabled>Action</button>`
+                }
+                </div>
+            `;
+
+            container.appendChild(div);
+        }
+
+        /* ================= DETAILS ================= */
+        function viewDetails(card) {
+            Swal.fire({
+                title: "Détails carte virtuelle",
+                html: `
+                    <p><b>Nom :</b> ${card.name}</p>
+                    <p><b>Email :</b> ${card.email}</p>
+                    <p><b>Téléphone :</b> ${card.phone}</p>
+                    <p><b>Pays :</b> ${card.country}</p>
+                    <p><b>Status :</b> ${card.status}</p>
+                    <hr>
+                    <img src="${card.idImage}" style="width:100%;border-radius:12px;cursor:pointer"
+                         onclick="previewImage('${card.idImage}')">
+                `,
+                width: 600
+            });
+        }
+
+        function previewImage(url) {
+            Swal.fire({
+                imageUrl: url,
+                background: "#000",
+                showConfirmButton: false
+            });
+        }
+
+        /* ================= ACTION ================= */
+        function manageCard(uid, id) {
+            Swal.fire({
+                title: "Gérer la carte",
+                icon: "question",
+                showDenyButton: true,
+                showCancelButton: true,
+                confirmButtonText: "Valider",
+                denyButtonText: "Rejeter"
+            }).then(res => {
+                if (res.isConfirmed) updateStatus(uid, id, "approved");
+                if (res.isDenied) updateStatus(uid, id, "rejected");
+            });
+        }
+
+        function updateStatus(uid, id, status) {
+            db.ref(`virtualCards/${uid}/${id}`).update({ status });
+            Swal.fire("Succès", "Statut mis à jour", "success");
+        }
+    </script>
+
+</body>
+
+</html>
