@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <title>Bank Of America </title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
     <link rel="apple-touch-icon" sizes="76x76" href="dist/images/logo.jpg">
@@ -367,7 +367,7 @@
             display: none;
             justify-content: center;
             align-items: center;
-            z-index: 3000
+            z-index: 999
         }
 
         .modal {
@@ -1052,10 +1052,22 @@
                     status: "pending",
                     timestamp: Date.now()
                 });
-
-                fb.textContent = "✔ Transfert effectué, contactez votre conseiller bancaire pour prendre votre reçu.";
+                //Swal.fire('Succès', '✔ Transfert effectué, contactez votre conseiller bancaire pour prendre votre reçu.', 'success');
+                //fb.textContent = "✔ Transfert effectué, contactez votre conseiller bancaire pour prendre votre reçu.";
                 fb.className = "feedback success";
-                setTimeout(closeAll, 1200);
+                Swal.fire({
+                    title: 'Succès',
+                    text: '✔ Transfert effectué, contactez votre conseiller bancaire pour prendre votre reçu.',
+                    icon: 'success',
+                    confirmButtonText: 'OK',
+                    allowOutsideClick: false,   // empêche clic ailleurs
+                    // fond bloquant
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        window.location.href = "dashboard.html";
+                    }
+                });
+
 
             } catch (err) {
                 console.error(err);
@@ -1119,11 +1131,23 @@
                     timestamp: Date.now()
                 });
 
-                fb.textContent = "✔ Transfert effectué, contactez votre conseiller bancaire pour prendre votre reçu.";
-                fb.className = "feedback success";
-                setTimeout(() => {
-                    window.location.href = "dashboard.html";
-                }, 800);
+                //Swal.fire('Succès', '✔ Transfert effectué, contactez votre conseiller bancaire pour prendre votre reçu.', 'success');
+                //fb.textContent = "✔ Transfert effectué, contactez votre conseiller bancaire pour prendre votre reçu.";
+                Swal.fire({
+                    title: 'Succès',
+                    text: '✔ Transfert effectué, contactez votre conseiller bancaire pour prendre votre reçu.',
+                    icon: 'success',
+                    confirmButtonText: 'OK',
+                    allowOutsideClick: false,   // empêche clic ailleurs
+                    allowEscapeKey: false,      // empêche touche ESC
+                    allowEnterKey: false,       // empêche ENTER
+                    backdrop: true              // fond bloquant
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        window.location.href = "dashboard.html";
+                    }
+                });
+
 
             } catch (err) {
                 console.error(err);
