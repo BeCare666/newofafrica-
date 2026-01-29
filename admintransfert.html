@@ -269,22 +269,22 @@
             const div = document.createElement("div");
             div.className = "transfer-card";
             div.innerHTML = `
- <div class="left">
-   <div class="icon ${colorClass}">
-     <i class="fa-solid ${iconClass}"></i>
-   </div>
-   <div class="info">
-     <strong>${tx.type.toUpperCase()} – ${label}</strong>
-     <small>${new Date(tx.date).toLocaleString()}</small>
-   </div>
- </div>
+            <div class="left">
+            <div class="icon ${colorClass}">
+                <i class="fa-solid ${iconClass}"></i>
+            </div>
+            <div class="info">
+                <strong>${tx.status} – ${label}</strong>
+                <small>${new Date(tx.timestamp).toLocaleString()}</small>
+            </div>
+            </div>
 
- <div class="amount">${sign}$${tx.amount}</div>
+            <div class="amount">${sign}$${tx.amount}</div>
 
- <div class="actions">
-   ${tx.status === "pending" ? `<button onclick="manageTransfer('${uid}','${id}')">Action</button>` : `<button disabled>Action</button>`}
- </div>
- `;
+            <div class="actions">
+            ${tx.status === "pending" ? `<button onclick="manageTransfer('${uid}','${id}')">Action</button>` : `<button disabled>Action</button>`}
+            </div>
+            `;
             container.appendChild(div);
         }
 
