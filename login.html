@@ -15,6 +15,7 @@
     <!-- Firebase -->
     <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
     <link rel="apple-touch-icon" sizes="76x76" href="dist/images/logo.jpg">
     <link rel="icon" type="image/png" href="dist/images/logo.jpg">
     <style>
@@ -212,37 +213,81 @@
 
         document.getElementById('login-form').addEventListener('submit', async function (e) {
             e.preventDefault();
-            const submitBtn = document.querySelector('#login-form button[type="submit"]');
 
-            // Changer le texte pour indiquer le chargement
+            const submitBtn = document.querySelector('#login-form button[type="submit"]');
             submitBtn.textContent = "Connexion...";
+            submitBtn.disabled = true;
+
             const email = document.getElementById('email').value.trim();
             const password = document.getElementById('password').value;
 
             if (!email || !password) {
                 submitBtn.textContent = "Se connecter";
+                submitBtn.disabled = false;
                 Swal.fire('Erreur', 'Veuillez remplir tous les champs.', 'error');
                 return;
             }
 
             try {
-                const userCredential = await auth.signInWithEmailAndPassword(email, password);
+                // 1️⃣ Connexion Firebase Auth
+                const userCredential = await firebase.auth()
+                    .signInWithEmailAndPassword(email, password);
+
                 const user = userCredential.user;
 
+                // 2️⃣ Vérification email
                 if (!user.emailVerified) {
+                    await firebase.auth().signOut();
                     submitBtn.textContent = "Se connecter";
-                    Swal.fire('Attention', 'Veuillez vérifier votre email avant de vous connecter.', 'warning');
+                    submitBtn.disabled = false;
+
+                    Swal.fire(
+                        'Attention',
+                        'Veuillez vérifier votre email avant de vous connecter.',
+                        'warning'
+                    );
                     return;
                 }
 
-                Swal.fire('Succès', 'Connexion réussie !', 'success');
+                const uid = user.uid;
+                const db = firebase.database();
+
+                // 3️⃣ Vérifier si l'utilisateur est supprimé
+                const deletedSnap = await db.ref(`usersdelete/${uid}`).get();
+
+                if (deletedSnap.exists()) {
+                    // USER BLOQUÉ
+                    await firebase.auth().signOut();
+
+                    submitBtn.textContent = "Se connecter";
+                    submitBtn.disabled = false;
+
+                    Swal.fire({
+                        title: 'Compte désactivé',
+                        text: 'Votre compte a été supprimé. Contactez l’administration.',
+                        icon: 'error',
+                        allowOutsideClick: false
+                    });
+
+                    return;
+                }
+
+                // 4️⃣ SUCCÈS
+                Swal.fire({
+                    title: 'Succès',
+                    text: 'Connexion réussie !',
+                    icon: 'success',
+                    allowOutsideClick: false
+                }).then(() => {
+                    window.location.href = "dashboard.html";
+                });
+
                 this.reset();
-                submitBtn.textContent = "Se connecter";
-                // Rediriger vers la page principale
-                setTimeout(() => {
-                    window.location.href = "dashboard.html"; // Modifier selon ton dashboard
-                }, 1000);
+
             } catch (error) {
+                submitBtn.textContent = "Se connecter";
+                submitBtn.disabled = false;
+
                 Swal.fire('Erreur', error.message, 'error');
             }
         });

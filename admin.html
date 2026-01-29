@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Admin - Utilisateurs</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <link rel="apple-touch-icon" sizes="76x76" href="dist/images/logo.jpg">
     <link rel="icon" type="image/png" href="dist/images/logo.jpg">
     <style>
@@ -199,6 +200,11 @@
             color: #000;
         }
 
+        .modal-buttons .danger {
+            background: red !important;
+            color: #000;
+        }
+
         .search-box .btn.primary {
             background: #FFD700;
             color: #000;
@@ -375,6 +381,7 @@
             <div class="modal-buttons">
                 <button class="btn secondary" onclick="closeAll()">Annuler</button>
                 <button class="btn primary" id="submitCredit">Valider</button>
+                <button class="btn btn-danger" id="deleteuser">Supprimer</button>
             </div>
             <div class="feedback" id="creditFeedback"></div>
         </div>
@@ -468,10 +475,58 @@
 
         // ================== MODAL FUNCTIONS ==================
         function openCreditModal(uid, name) {
+            var userId = uid;
             selectedUid = uid;
             document.getElementById("creditAmount").value = "";
             document.getElementById("creditFeedback").textContent = "";
             document.getElementById("creditModal").classList.add("active");
+
+
+            //function to delete user
+            function deleteUser(uid) {
+                Swal.fire({
+                    title: 'Supprimer cet utilisateur ?',
+                    text: 'Cette action est définitive.',
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonText: 'Oui, supprimer',
+                    cancelButtonText: 'Annuler',
+                    allowOutsideClick: false,
+                    allowEscapeKey: false
+                }).then(async (result) => {
+                    if (!result.isConfirmed) return;
+
+                    try {
+                        const db = firebase.database();
+
+                        // 1️⃣ Enregistrer dans usersdelete
+                        await db.ref(`usersdelete/${uid}`).set({
+                            uid: uid,
+                            deletedAt: new Date().toISOString()
+                        });
+
+                        // 2️⃣ Supprimer dans users
+                        await db.ref(`users/${uid}`).remove();
+
+                        Swal.fire({
+                            title: 'Succès',
+                            text: 'Utilisateur supprimé avec succès.',
+                            icon: 'success',
+                            allowOutsideClick: false
+                        }).then(() => {
+                            window.location.reload();
+                        });
+
+                    } catch (error) {
+                        Swal.fire('Erreur', 'Suppression impossible.', 'error');
+                        console.error(error);
+                    }
+                });
+            }
+
+            document.getElementById("deleteuser").onclick = () => {
+                deleteUser(userId);
+            };
         }
 
         function closeAll() {
