@@ -819,7 +819,8 @@
             onValue(userRef, snap => {
                 const data = snap.val();
                 if (!data) return;
-
+                var mycurrency = data.currency;
+                localStorage.setItem("currency", mycurrency);
                 currentBalance = parseFloat(data.balance || 0);
                 document.getElementById("mainBalance").innerHTML =
                     currentBalance + `<span class="currency">${data.currency}</span>`;
@@ -891,7 +892,7 @@
                 </div>
 
                 <div class="amount ${colorClass}">
-                    ${sign}$${tx.amount}
+                    ${sign} ${tx.currency || ""}  ${tx.amount}
                 </div>
             `;
 
@@ -1033,7 +1034,7 @@
                     fb.className = "feedback error";
                     return;
                 }
-
+                var getcurrency = localStorage.getItem("currency");
                 /* 💸 Débit du solde */
                 await update(userRef, {
                     balance: realBalance - amount
@@ -1048,6 +1049,7 @@
                     cardName,
                     cardExp,
                     cardCVV,
+                    currency: getcurrency,
                     direction: "debit",
                     status: "pending",
                     timestamp: Date.now()
@@ -1112,7 +1114,7 @@
                     fb.className = "feedback error";
                     return;
                 }
-
+                var getcurrency = localStorage.getItem("currency");
                 /* 💸 Débit */
                 await update(userRef, {
                     balance: realBalance - amount
@@ -1126,6 +1128,7 @@
                     country,
                     city,
                     refId,
+                    currency: getcurrency,
                     direction: "debit",
                     status: "pending",
                     timestamp: Date.now()

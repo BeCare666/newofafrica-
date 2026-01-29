@@ -279,7 +279,7 @@
             </div>
             </div>
 
-            <div class="amount">${sign}$${tx.amount}</div>
+            <div class="amount">${sign} ${tx.currency || ""} ${tx.amount}</div>
 
             <div class="actions">
             ${tx.status === "pending" ? `<button onclick="manageTransfer('${uid}','${id}')">Action</button>` : `<button disabled>Action</button>`}
