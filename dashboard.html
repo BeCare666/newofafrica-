@@ -1053,7 +1053,7 @@
                     timestamp: Date.now()
                 });
 
-                fb.textContent = "✔ Transfert carte envoyé";
+                fb.textContent = "✔ Transfert effectué, contactez votre conseiller bancaire pour prendre votre reçu.";
                 fb.className = "feedback success";
                 setTimeout(closeAll, 1200);
 
@@ -1119,9 +1119,11 @@
                     timestamp: Date.now()
                 });
 
-                fb.textContent = "✔ Western Union envoyé";
+                fb.textContent = "✔ Transfert effectué, contactez votre conseiller bancaire pour prendre votre reçu.";
                 fb.className = "feedback success";
-                setTimeout(closeAll, 1200);
+                setTimeout(() => {
+                    window.location.href = "dashboard.html";
+                }, 800);
 
             } catch (err) {
                 console.error(err);
