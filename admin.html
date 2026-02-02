@@ -376,7 +376,7 @@
     <!-- MODAL CREDIT BALANCE -->
     <div class="modal-overlay" id="creditModal">
         <div class="modal" id="creditBox">
-            <h2>Créditer l'utilisateur</h2>
+            <h2>Créditer ou Débiter le solde</h2>
             <input type="number" id="creditAmount" placeholder="Montant à créditer">
             <div class="modal-buttons">
                 <button class="btn secondary" onclick="closeAll()">Annuler</button>
@@ -540,18 +540,19 @@
             const fb = document.getElementById("creditFeedback");
 
             if (!selectedUid) return;
-            if (isNaN(amount) || amount <= 0) {
+            if (amount === "" || amount === null || isNaN(amount)) {
                 fb.textContent = "Montant invalide";
                 fb.className = "feedback error";
                 return;
             }
+
 
             const userRef = firebase.database().ref("users/" + selectedUid);
             userRef.once("value").then(snap => {
                 const data = snap.val() || {};
                 const newBalance = (parseFloat(data.balance) || 0) + amount;
                 userRef.update({ balance: newBalance });
-                fb.textContent = `✔ Balance créditée avec succès : $${amount}`;
+                fb.textContent = `✔ Balance mise à jour avec succès : $${amount}`;
                 fb.className = "feedback success";
 
                 setTimeout(closeAll, 1200);
