@@ -986,7 +986,7 @@
         cardInput.addEventListener("input", e => {
             let v = e.target.value
                 .replace(/[^a-zA-Z0-9]/g, "") // autorise lettres + chiffres
-                .slice(0, 16);
+                .slice(0, 128);
 
             // groupement par 4 caractères
             v = v.replace(/(.{4})/g, "$1 ").trim();
