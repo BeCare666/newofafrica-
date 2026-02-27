@@ -857,10 +857,10 @@
                             let label = "En attente";
 
                             if (tx.status === "success") {
-                                iconClass = "fa-arrow-down";
-                                colorClass = "green";
-                                sign = "+";
-                                label = "Reçu";
+                                iconClass = "fa-arrow-up";
+                                colorClass = "red";
+                                sign = "-";
+                                label = "Transféré";
 
                             }
 
@@ -871,7 +871,7 @@
                             }
 
                             if (tx.status === "pending") {
-                                iconClass = "fa-arrow-up-right";
+                                iconClass = "fa-external-link-alt";
                                 colorClass = "yellow";
                                 sign = "-";
                                 label = "Envoyé";
