@@ -793,7 +793,7 @@
             messagingSenderId: "632894343822",
             appId: "1:632894343822:web:8279f620ff8da68a40d7df"
         };
-
+        var TablesupportEmail = []
         const app = initializeApp(firebaseConfig);
         const db = getDatabase(app);
         const auth = getAuth(app);
@@ -815,17 +815,75 @@
             const uid = user.uid;
 
             /* ================= USER (BALANCE) ================= */
+
             const userRef = ref(db, "users/" + uid);
-            onValue(userRef, snap => {
+            onValue(userRef, async (snap) => {
+
                 const data = snap.val();
+
                 if (!data) return;
+
+                // ==========================
+                // COMPTE BLOQUÉ
+                // ==========================
+
+                if (data.userstatus === false) {
+                    const supportEmailLocaleget = localStorage.getItem('supportEmailLocale')
+                    //var supportEmail = TablesupportEmail[0];
+                    document.getElementById("preloader").style.display = "none";
+                    Swal.fire({
+
+                        icon: "error",
+
+                        title: "Compte bloqué",
+
+                        html: `
+                        Votre compte a été bloqué.<br><br>
+                        Veuillez contacter l'assistance.<br><br>
+
+                        <a href="mailto:${data.supportmail}?subject=Compte bloqué&body=Bonjour,%0A%0AMon compte est actuellement bloqué. Merci de bien vouloir vérifier ma situation.%0A%0ANom : ${data.fullName}%0AEmail : ${data.email}%0A"
+                        style="color:#FFD700;font-weight:bold;">
+                            ${data.supportmail}
+                        </a>
+                    `,
+
+                        allowOutsideClick: false,
+                        allowEscapeKey: false,
+                        allowEnterKey: false,
+                        showConfirmButton: false,
+
+                        didOpen: () => {
+
+                            // Empêche toute fermeture
+                            Swal.disableButtons();
+
+                        }
+
+                    });
+
+                    return;
+
+                }
+
+                // ==========================
+                // CODE EXISTANT
+                // ==========================
+
                 var mycurrency = data.currency;
+
                 localStorage.setItem("currency", mycurrency);
+
                 currentBalance = parseFloat(data.balance || 0);
+
                 document.getElementById("mainBalance").innerHTML =
-                    currentBalance + `<span class="currency">${data.currency}</span>`;
-                document.getElementById("usernameId").textContent = data.fullName || "Utilisateur";
+                    currentBalance +
+                    `<span class="currency">${data.currency}</span>`;
+
+                document.getElementById("usernameId").textContent =
+                    data.fullName || "Utilisateur";
+
                 document.getElementById("preloader").style.display = "none";
+
             });
             document.getElementById("viewCards").addEventListener("click", () => {
                 loadVirtualCards();

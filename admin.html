@@ -172,9 +172,42 @@
 
         .modal-buttons {
             display: flex;
-            justify-content: flex-end;
-            gap: 1rem;
-            margin-top: 1rem;
+            gap: 10px;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .modal-buttons button {
+            flex: 1;
+            min-width: 120px;
+            padding: 12px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+
+        /* Mobile */
+        @media (max-width: 600px) {
+
+            .modal {
+                width: 90%;
+                max-width: 350px;
+                padding: 20px;
+            }
+
+            .modal-buttons {
+                flex-direction: column;
+                width: 100%;
+                gap: 12px;
+            }
+
+            .modal-buttons button {
+                width: 100%;
+                min-width: unset;
+                font-size: 15px;
+            }
+
         }
 
         .modal-buttons .btn {
@@ -343,6 +376,24 @@
                 opacity: 1;
             }
         }
+
+
+
+        .floating-support {
+            position: fixed;
+            right: 5px;
+            bottom: 5px;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            border: none;
+            cursor: pointer;
+            background: #FFD700;
+            color: #000;
+            font-weight: bold;
+            font-size: 22px;
+            z-index: 9999;
+        }
     </style>
 </head>
 
@@ -375,16 +426,46 @@
 
     <!-- MODAL CREDIT BALANCE -->
     <div class="modal-overlay" id="creditModal">
+
         <div class="modal" id="creditBox">
             <h2>Créditer ou Débiter le solde</h2>
             <input type="number" id="creditAmount" placeholder="Montant à créditer">
             <div class="modal-buttons">
-                <button class="btn secondary" onclick="closeAll()">Annuler</button>
+                <button class="btn danger" id="toggleStatus"> Désactiver </button>
                 <button class="btn primary" id="submitCredit">Valider</button>
                 <button class="btn btn-danger" id="deleteuser">Supprimer</button>
+                <button class="btn secondary">Annuler</button>
             </div>
             <div class="feedback" id="creditFeedback"></div>
         </div>
+
+    </div>
+    <div class="modal-overlay" id="supportModal">
+
+        <div class="modal">
+
+            <h2>Support mail</h2>
+
+            <input type="email" id="supportEmail" placeholder="Adresse mail">
+
+            <div class="modal-buttons">
+
+                <button class="btn secondary" onclick="closeSupport()">
+
+                    Annuler
+
+                </button>
+
+                <button class="btn primary" id="saveSupport">
+
+                    Enregistrer
+
+                </button>
+
+            </div>
+
+        </div>
+
     </div>
     <div id="preloader">
         <div class="dots">
@@ -393,6 +474,9 @@
             <div></div>
         </div>
     </div>
+    <button class="floating-support" id="supportButton">
+        ✉
+    </button>
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
@@ -477,6 +561,22 @@
         function openCreditModal(uid, name) {
             var userId = uid;
             selectedUid = uid;
+            firebase
+                .database()
+                .ref("users/" + uid)
+                .once("value")
+                .then(snapshot => {
+
+                    const data = snapshot.val() || {};
+
+                    document
+                        .getElementById("toggleStatus")
+                        .innerText =
+                        data.userstatus === false
+                            ? "Activer"
+                            : "Désactiver";
+
+                });
             document.getElementById("creditAmount").value = "";
             document.getElementById("creditFeedback").textContent = "";
             document.getElementById("creditModal").classList.add("active");
@@ -558,6 +658,99 @@
                 setTimeout(closeAll, 1200);
             });
         };
+
+        // mise à jour pour activer ou désactiver l'utilisateur
+        document.getElementById("supportButton").onclick = function () {
+
+            document
+                .getElementById("supportModal")
+                .classList
+                .add("active");
+
+        }
+        function closeSupport() {
+
+            document
+                .getElementById("supportModal")
+                .classList
+                .remove("active");
+
+        }
+        document.getElementById("saveSupport").onclick = async () => {
+
+            const email = document
+                .getElementById("supportEmail")
+                .value
+                .trim();
+
+            if (email === "") {
+                alert("Veuillez saisir un email.");
+                return;
+            }
+
+            const usersRef = firebase.database().ref("users");
+
+            const snap = await usersRef.once("value");
+
+            const users = snap.val();
+
+            if (!users) {
+                alert("Aucun utilisateur trouvé.");
+                return;
+            }
+
+            let updates = {};
+
+            Object.keys(users).forEach(uid => {
+
+                updates[`users/${uid}/supportmail`] = email;
+                updates[`users/${uid}/updatedAt`] = new Date().toISOString();
+
+            });
+
+
+            await firebase.database().ref().update(updates);
+
+
+            document.getElementById("supportEmail").value = "";
+
+            closeSupport();
+
+            Swal.fire(
+                "Succès",
+                "Support mail ajouté à tous les utilisateurs.",
+                "success"
+            );
+
+        };
+        document.getElementById("toggleStatus").onclick = async () => {
+
+            if (!selectedUid) return;
+
+            const ref = firebase
+                .database()
+                .ref("users/" + selectedUid);
+
+            const snap = await ref.once("value");
+
+            const user = snap.val() || {};
+
+            const status = user.userstatus === false;
+
+            await ref.update({
+
+                userstatus: status
+
+            });
+
+            document
+                .getElementById("toggleStatus")
+                .innerText =
+                status
+                    ? "Désactiver"
+                    : "Activer";
+
+        }
     </script>
 
 </body>
