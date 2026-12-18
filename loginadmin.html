@@ -229,12 +229,6 @@
                 const userCredential = await auth.signInWithEmailAndPassword(email, password);
                 const user = userCredential.user;
 
-                if (!user.emailVerified) {
-                    submitBtn.textContent = "Se connecter";
-                    Swal.fire('Attention', 'Veuillez vérifier votre email avant de vous connecter.', 'warning');
-                    return;
-                }
-
                 Swal.fire('Succès', 'Connexion réussie !', 'success');
                 this.reset();
                 submitBtn.textContent = "Se connecter";

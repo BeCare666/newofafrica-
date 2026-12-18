@@ -235,20 +235,6 @@
 
                 const user = userCredential.user;
 
-                // 2️⃣ Vérification email
-                if (!user.emailVerified) {
-                    await firebase.auth().signOut();
-                    submitBtn.textContent = "Se connecter";
-                    submitBtn.disabled = false;
-
-                    Swal.fire(
-                        'Attention',
-                        'Veuillez vérifier votre email avant de vous connecter.',
-                        'warning'
-                    );
-                    return;
-                }
-
                 const uid = user.uid;
                 const db = firebase.database();
 

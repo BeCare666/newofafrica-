@@ -277,16 +277,21 @@
                     currency: currency,
                     createdAt: new Date().toISOString(),
                     balance: 0,
-                    role: "user",
-                    emailVerified: user.emailVerified
+                    role: "user"
                 });
 
-                // Envoyer mail de vérification
-                await user.sendEmailVerification();
-                submitBtn.textContent = "S'inscrire...";
-                Swal.fire('Succès', 'Compte créé ! Un email de confirmation a été envoyé.', 'success');
+                submitBtn.textContent = "S'inscrire";
                 this.reset();
+                Swal.fire({
+                    title: 'Succès',
+                    text: 'Compte créé avec succès ! Vous pouvez maintenant vous connecter.',
+                    icon: 'success',
+                    allowOutsideClick: false
+                }).then(() => {
+                    window.location.href = "login.html";
+                });
             } catch (error) {
+                submitBtn.textContent = "S'inscrire";
                 Swal.fire('Erreur', error.message, 'error');
             }
         });
